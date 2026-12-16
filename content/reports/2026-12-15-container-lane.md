@@ -116,105 +116,92 @@ The lane failed in the **tests** phase. Review the failed phase before the next 
 
 ### Failure analysis
 
-#### g-journal-leader-election
+Failed cases are grouped by root cause: **7** root-cause groups, **11** failed case records (5 new, 6 known). Cases are listed under their group below.
 
-- Class: **harness_failure**
-- Failure layer: **harness**
-- Root-cause confidence: **medium**
+#### g-journal-leader-election: 5 failed cases (5 new)
+
+- Class: **harness_failure**; layer: **harness**; confidence: **medium**; issue: **needs_human**
 - Root cause: journal tests mutate while the master is not yet serving after promotion
 - Recommendation: wait for the serving gate in the test setup and rerun the file
-- Issue: **needs_human**
+- Suite: **nextest:ci-no-ufs**
 
-#### g-serving-gate-durability
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| curvine-server::journal_test::test_apply_snapshot_refuses_empty_over_populated_files | new | Error: NotLeaderMaster |
+| curvine-server::journal_test::test_journal_replay_consistency_between_leader_and_follower | new | Error: NotLeaderMaster |
+| curvine-server::journal_test::test_master_restart_with_snapshot_recovery | new | Error: NotLeaderMaster |
+| curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount | new | Error: NotLeaderMaster |
+| curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent | new | Error: NotLeaderMaster |
 
-- Class: **pre_existing_failure**
-- Failure layer: **product**
-- Root-cause confidence: **high**
+#### g-serving-gate-durability: 1 failed case (1 known)
+
+- Class: **pre_existing_failure**; layer: **product**; confidence: **high**; issue: **2953**
 - Root cause: Acked journaled write is lost when the leader dies before flush
 - Recommendation: land the upstream durability fix and keep the baseline entry
-- Issue: **2953**
+- Suite: **nextest:ci-no-ufs**
 
-#### g-xfstests-nlink
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique | known | - |
 
-- Class: **pre_existing_failure**
-- Failure layer: **product**
-- Root-cause confidence: **high**
+#### g-xfstests-nlink: 1 failed case (1 known)
+
+- Class: **pre_existing_failure**; layer: **product**; confidence: **high**; issue: **needs_human**
 - Root cause: FUSE getattr reports nlink 1 on directories after rename overwrite
 - Recommendation: track product fix and retire the baseline entry
-- Issue: **needs_human**
+- Suite: **xfstests:generic**
 
-#### g-xfstests-lock-unlinked
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| generic/035 | known | nlink is 1, should be 0 |
 
-- Class: **pre_existing_failure**
-- Failure layer: **product**
-- Root-cause confidence: **high**
+#### g-xfstests-lock-unlinked: 1 failed case (1 known)
+
+- Class: **pre_existing_failure**; layer: **product**; confidence: **high**; issue: **needs_human**
 - Root cause: FUSE returns ENOENT for fcntl lock on an unlinked path
 - Recommendation: track product fix and retire the baseline entry
-- Issue: **needs_human**
+- Suite: **xfstests:generic**
 
-#### g-xfstests-stale-buffer-read
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| generic/089 | known | can t lock lock file t_mtab : No such file or directory |
 
-- Class: **pre_existing_failure**
-- Failure layer: **product**
-- Root-cause confidence: **high**
+#### g-xfstests-stale-buffer-read: 1 failed case (1 known)
+
+- Class: **pre_existing_failure**; layer: **product**; confidence: **high**; issue: **needs_human**
 - Root cause: Buffered read racing async O_DIRECT write returns stale data
 - Recommendation: track product cache fix and retire the baseline entry
-- Issue: **needs_human**
+- Suite: **xfstests:generic**
 
-#### g-xfstests-flock-owner
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| generic/451 | known | get stale data from buffer read |
 
-- Class: **pre_existing_failure**
-- Failure layer: **product**
-- Root-cause confidence: **high**
+#### g-xfstests-flock-owner: 1 failed case (1 known)
+
+- Class: **pre_existing_failure**; layer: **product**; confidence: **high**; issue: **needs_human**
 - Root cause: flock on Curvine file leaves no owner record in proc locks
 - Recommendation: track product lock fix and retire the baseline entry
-- Issue: **needs_human**
+- Suite: **xfstests:generic**
 
-#### g-xfstests-rm-cp-cache
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| generic/504 | known | lock info not found |
 
-- Class: **pre_existing_failure**
-- Failure layer: **product**
-- Root-cause confidence: **high**
+#### g-xfstests-rm-cp-cache: 1 failed case (1 known)
+
+- Class: **pre_existing_failure**; layer: **product**; confidence: **high**; issue: **needs_human**
 - Root cause: Repeated rm and cp under drop_caches yields EEXIST and data diffs
 - Recommendation: track product cache fix and retire the baseline entry
-- Issue: **needs_human**
+- Suite: **xfstests:generic**
 
-### New failures
-
-- curvine-server::journal_test::test_apply_snapshot_refuses_empty_over_populated_files
-- curvine-server::journal_test::test_journal_replay_consistency_between_leader_and_follower
-- curvine-server::journal_test::test_master_restart_with_snapshot_recovery
-- curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount
-- curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent
-
-### Known failures
-
-- curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique
-- generic/035
-- generic/089
-- generic/451
-- generic/504
-- generic/795
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| generic/795 | known | SCRATCH_MNT/orig0 SCRATCH_MNT/fsv0 differ: char 1, line 1 |
 
 ### Attribution
 
 Phase: **tests**. Reason: **test_failures**.
-
-### Failed case summary
-
-| Case | Suite | Status | Key error | Root group |
-| --- | --- | --- | --- | --- |
-| curvine-server::journal_test::test_apply_snapshot_refuses_empty_over_populated_files | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
-| curvine-server::journal_test::test_journal_replay_consistency_between_leader_and_follower | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
-| curvine-server::journal_test::test_master_restart_with_snapshot_recovery | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
-| curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
-| curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
-| curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique | nextest:ci-no-ufs | FAIL | - | g-serving-gate-durability |
-| generic/035 | xfstests:generic | FAIL | nlink is 1, should be 0 | g-xfstests-nlink |
-| generic/089 | xfstests:generic | FAIL | can t lock lock file t_mtab : No such file or directory | g-xfstests-lock-unlinked |
-| generic/451 | xfstests:generic | FAIL | get stale data from buffer read | g-xfstests-stale-buffer-read |
-| generic/504 | xfstests:generic | FAIL | lock info not found | g-xfstests-flock-owner |
-| generic/795 | xfstests:generic | FAIL | SCRATCH_MNT/orig0 SCRATCH_MNT/fsv0 differ: char 1, line 1 | g-xfstests-rm-cp-cache |
 
 ### Failed case reconciliation
 
@@ -230,43 +217,6 @@ Phase: **tests**. Reason: **test_failures**.
 | nextest:ci-no-ufs | 6 | 6 | 0 |
 | ltp:syscalls-jfs | 0 | 0 | 0 |
 | xfstests:generic | 5 | 5 | 0 |
-
-### Common root-cause groups
-
-#### g-journal-leader-election
-
-- Model class: **harness_failure**; confidence: **medium**
-- Recommendation: wait for the serving gate in the test setup and rerun the file
-
-#### g-serving-gate-durability
-
-- Model class: **pre_existing_failure**; confidence: **high**
-- Recommendation: land the upstream durability fix and keep the baseline entry
-
-#### g-xfstests-nlink
-
-- Model class: **pre_existing_failure**; confidence: **high**
-- Recommendation: track product fix and retire the baseline entry
-
-#### g-xfstests-lock-unlinked
-
-- Model class: **pre_existing_failure**; confidence: **high**
-- Recommendation: track product fix and retire the baseline entry
-
-#### g-xfstests-stale-buffer-read
-
-- Model class: **pre_existing_failure**; confidence: **high**
-- Recommendation: track product cache fix and retire the baseline entry
-
-#### g-xfstests-flock-owner
-
-- Model class: **pre_existing_failure**; confidence: **high**
-- Recommendation: track product lock fix and retire the baseline entry
-
-#### g-xfstests-rm-cp-cache
-
-- Model class: **pre_existing_failure**; confidence: **high**
-- Recommendation: track product cache fix and retire the baseline entry
 
 ## Follow-up
 
@@ -286,12 +236,6 @@ Open a product defect for each new failure case, then rerun the lane.
 ### Next actions
 
 Fix the failures and rerun the lane; do not publish a GO decision.
-
-- wait for the serving gate in the test setup and rerun the file
-- land the upstream durability fix and keep the baseline entry
-- track product fix and retire the baseline entry
-- track product cache fix and retire the baseline entry
-- track product lock fix and retire the baseline entry
 
 ## Publication note
 
