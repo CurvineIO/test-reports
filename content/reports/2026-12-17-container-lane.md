@@ -11,21 +11,22 @@ tags: [container-lane, daily, no-go]
 ### Executive summary
 
 > [!CAUTION]
-> Release decision: **NO-GO**. Container lane **FAILED**; ran **12** profiles in **12** modules, **1** of **12** modules passed.
+> Release decision: **NO-GO**. Container lane **FAILED**; ran **12** profiles in **5** modules, **3** of **5** modules passed.
 
 ### Quality gates
 
 | Gate | Criterion | Actual | Verdict |
 | --- | --- | --- | --- |
-| Modules | Every module and every suite passed | 1/12 modules passed | FAIL |
-| Failures | No failed cases, known or new | 6 failed: 5 new, 1 known | FAIL |
+| Modules | Every module and every suite passed | 3/5 modules passed | FAIL |
+| Failures | No failed cases, known or new | 12 failed: 5 new, 7 known | FAIL |
 | Build | Scoped build produced a usable dist | completed | PASS |
 | Resource cleanup | No leftover processes or mounts | 0 processes / 0 mounts | PASS |
-| Failure attribution | Every failed case record is assigned to a root-cause group | 6/6 failed case records attributed; 2 root-cause groups | PASS |
+| Failure attribution | Every failed case record is assigned to a root-cause group | 12/12 failed case records attributed; 3 root-cause groups | PASS |
+| Performance | Report only; the numbers never block a release | 17 measured rows; 7 degraded, 5 below the baseline threshold | PASS |
 
 ### Conclusion
 
-The lane failed in the **deploy** phase. Review the failed phase before the next release decision.
+The lane failed in the **tests** phase. Review the failed phase before the next release decision.
 
 ## Test results
 
@@ -34,17 +35,10 @@ The lane failed in the **deploy** phase. Review the failed phase before the next
 | Module | Profiles | Preflight | Result | Duration | Class | Cleanup |
 | --- | --- | --- | --- | --- | --- | --- |
 | curvine-ci | 1 | NOT_RECORDED | PASS | 26.1s | passed | PASSED |
-| ltp-posix-cv-smoke | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| ltp-fsx | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| ltp-fs_perms_simple | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| ltp-fs_bind | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| ltp-smoketest | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| ltp-io | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| ltp-fs-jfs | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
 | nextest | 1 | NOT_RECORDED | FAIL | 3m37s | failed | PASSED |
-| ltp-syscalls-jfs | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| Performance | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
-| xfstests-generic | 1 | NOT_RECORDED | FAIL | 0.0s | deploy_failed | PASSED |
+| LTP | 8 | PASS | PASS | 55m08s | passed | PASSED |
+| Performance | 1 | NOT_RECORDED | PASS | 2m19s | passed | PASSED |
+| xfstests | 1 | PASS | FAIL | 1h23m | known_failures | PASSED |
 
 ### Suite summary
 
@@ -54,12 +48,75 @@ The lane failed in the **deploy** phase. Review the failed phase before the next
 | curvine-ci:clippy | PASS | 1 | 1 | 0 | 0 | - | - | 21.1s |
 | curvine-ci:clippy-etcd | PASS | 1 | 1 | 0 | 0 | - | - | 2.5s |
 | nextest:ci-no-ufs | FAIL | 4322 | 4316 | 6 | 0 | 1 | 5 | 3m37s |
+| ltp:fs_perms_simple | PASS | 18 | 18 | 0 | 0 | - | - | 0.5s |
+| ltp:posix-cv-smoke | PASS | 53 | 53 | 0 | 0 | - | - | 14.3s |
+| ltp:fs_bind | PASS | 95 | 95 | 0 | 0 | - | - | 16.4s |
+| ltp:fsx | PASS | 1 | 1 | 0 | 0 | - | - | 30.5s |
+| ltp:smoketest | PASS | 12 | 9 | 0 | 3 | - | - | 16.3s |
+| ltp:io | PASS | 2 | 2 | 0 | 0 | - | - | 0.6s |
+| ltp:fs-jfs | PASS | 29 | 26 | 0 | 3 | - | - | 6m24s |
+| ltp:syscalls-jfs | PASS | 1252 | 1100 | 0 | 152 | 0 | 0 | 47m19s |
+| xfstests:generic | FAIL | 162 | 106 | 6 | 50 | 6 | 0 | 1h23m |
+
+### LTP
+
+- Status: **PASS**
+- Suites completed: **8**
+- Stats: **1304** passed / **0** real failed / **158** skipped / **0** report-consistency errors
+
+| Suite | Status | Passed | Real failed | Skipped | Report errors | Return code |
+| --- | --- | --- | --- | --- | --- | --- |
+| fs_perms_simple | PASS | 18 | 0 | 0 | 0 | 0 |
+| posix-cv-smoke | PASS | 53 | 0 | 0 | 0 | 0 |
+| fs_bind | PASS | 95 | 0 | 0 | 0 | 0 |
+| fsx | PASS | 1 | 0 | 0 | 0 | 0 |
+| smoketest | PASS | 9 | 0 | 3 | 0 | 0 |
+| io | PASS | 2 | 0 | 0 | 0 | 0 |
+| fs-jfs | PASS | 26 | 0 | 3 | 0 | 0 |
+| syscalls-jfs | PASS | 1100 | 0 | 152 | 0 | 1 |
+
+### Performance
+
+> [!NOTE]
+> Gate policy: **report only, non-blocking** for the container lane result. Rows are marked for human follow-up.
+
+- Status: **PASS**
+- Gate mode: **report_only**
+- Conditions: threads **40**, small file count **5000**, duration seconds **136**, mount **client_fuse**, fs type **curvine**
+- Baseline: frozen **2026-10-05**; compare only when conditions match.
+
+#### Metadata operations
+
+| Item | Value | Unit | Avg cost | P50 ms | P95 ms | P99 ms | Max ms | Samples | Errors | Baseline value | Value delta | Baseline P99 ms | P99 delta | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Create file | 13800.09 | ops/s | 2.89 ms | 4.09 | 4.09 | 4.09 | 7.32 | 200000 | 0 | 21668.74 | -36.3% | 4.09 | +0.1% | fail |
+| Stat file | 113793.93 | ops/s | 0.35 ms | 0.51 | 0.51 | 0.51 | 1.03 | 200000 | 0 | 63487.48 | +79.2% | 2.05 | -75.1% | pass |
+| Open file | 112500.22 | ops/s | 0.35 ms | 0.51 | 0.51 | 0.51 | 1.08 | 200000 | 0 | 63113.20 | +78.3% | 2.05 | -75.1% | pass |
+| Rename file | 26640.59 | ops/s | 1.50 ms | 2.05 | 2.05 | 4.09 | 4.17 | 200000 | 0 | 30314.48 | -12.1% | 4.09 | +0.1% | degraded |
+| Delete file | 29792.67 | ops/s | 1.31 ms | 2.05 | 2.05 | 2.05 | 186.73 | 200000 | 0 | 31231.33 | -4.6% | 4.09 | -50.0% | pass |
+
+#### FIO read and write
+
+| Item | Speed GiB/s | IOPS | Avg cost | P50 ms | P95 ms | P99 ms | Max ms | Samples | Errors | Baseline Speed GiB/s | Speed delta | Baseline P99 ms | P99 delta | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sequential write 64KB | 2.02 | 33111.53 | 7.46 ms | 7.50 | 9.11 | 10.42 | 21.09 | 262144 | 0 | 1.71 | +18.2% | 10.94 | -4.8% | pass |
+| Sequential read 64KB | 1.69 | 27661.07 | 8.81 ms | 9.11 | 13.30 | 15.40 | 25.27 | 262144 | 0 | 2.28 | -26.0% | 12.78 | +20.5% | fail |
+| Random write 64KB | 1.95 | 31996.09 | 7.74 ms | 7.50 | 8.45 | 9.63 | 377.89 | 262144 | 0 | 1.77 | +10.3% | 10.29 | -6.4% | pass |
+| Random read 64KB | 0.98 | 16123.01 | 14.72 ms | 15.01 | 18.22 | 19.27 | 26.50 | 262144 | 0 | 1.12 | -12.1% | 19.53 | -1.3% | degraded |
+| Sequential write 256KB | 2.36 | 9671.78 | 23.09 ms | 22.68 | 51.64 | 73.92 | 165.74 | 65536 | 0 | 2.73 | -13.5% | 36.44 | +102.9% | fail |
+| Sequential read 256KB | 2.35 | 9626.32 | 22.32 ms | 23.72 | 32.64 | 34.87 | 55.34 | 65536 | 0 | 3.11 | -24.4% | 26.08 | +33.7% | fail |
+| Random write 256KB | 2.32 | 9521.43 | 24.39 ms | 23.99 | 32.11 | 35.39 | 457.65 | 65536 | 0 | 2.51 | -7.4% | 30.28 | +16.9% | degraded |
+| Random read 256KB | 1.91 | 7808.41 | 29.59 ms | 30.02 | 37.49 | 39.58 | 64.98 | 65536 | 0 | 2.37 | -19.6% | 34.34 | +15.3% | degraded |
+| Sequential write 1MB | 2.78 | 2847.41 | 78.79 ms | 83.36 | 166.72 | 244.32 | 402.79 | 16384 | 0 | 3.45 | -19.4% | 191.89 | +27.3% | degraded |
+| Sequential read 1MB | 2.38 | 2434.47 | 87.33 ms | 84.41 | 130.55 | 135.27 | 199.69 | 16384 | 0 | 2.72 | -12.6% | 108.53 | +24.6% | degraded |
+| Random write 1MB | 2.60 | 2660.17 | 86.45 ms | 84.41 | 122.16 | 250.61 | 560.35 | 16384 | 0 | 3.09 | -15.9% | 229.64 | +9.1% | degraded |
+| Random read 1MB | 1.63 | 1666.40 | 144.20 ms | 147.85 | 168.82 | 177.21 | 243.31 | 16384 | 0 | 2.15 | -24.3% | 135.27 | +31.0% | fail |
 
 ## Failures and attribution
 
 ### Failure analysis
 
-Failed cases are grouped by root cause: **2** root-cause groups, **6** failed case records (5 new, 1 known). Cases are listed under their group below.
+Failed cases are grouped by root cause: **3** root-cause groups, **12** failed case records (5 new, 7 known). Cases are listed under their group below.
 
 #### g-nextest-journal-notleader: 5 failed cases (5 new)
 
@@ -87,15 +144,40 @@ Failed cases are grouped by root cause: **2** root-cause groups, **6** failed ca
 | --- | --- | --- |
 | curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique | known | - |
 
+#### g-xfstests-generic: 6 failed cases (6 known)
+
+- Class: **pre_existing_failure**; layer: **product**; confidence: **high**
+- Root cause: xfstests:generic reports 6 failing cases listed in the known-failure baseline
+- Recommendation: keep the baseline entries until the fix lands
+- Suite: **xfstests:generic**
+
+| Case | Baseline | Key error |
+| --- | --- | --- |
+| generic/035 | known | nlink is 1, should be 0 |
+| generic/089 | known | can t lock lock file t_mtab : No such file or directory |
+| generic/451 | known | get stale data from buffer read |
+| generic/504 | known | lock info not found |
+| generic/707 | known | output mismatch |
+| generic/795 | known | output mismatch |
+
 ### Attribution
 
-Phase: **deploy**. Reason: **process_start_failed**.
+Phase: **tests**. Reason: **test_failures**.
 
 ### Failed case reconciliation
 
 | Suite | Reported failures | Source failures | Delta |
 | --- | --- | --- | --- |
 | nextest:ci-no-ufs | 6 | 6 | 0 |
+| ltp:fs_perms_simple | 0 | 0 | 0 |
+| ltp:posix-cv-smoke | 0 | 0 | 0 |
+| ltp:fs_bind | 0 | 0 | 0 |
+| ltp:fsx | 0 | 0 | 0 |
+| ltp:smoketest | 0 | 0 | 0 |
+| ltp:io | 0 | 0 | 0 |
+| ltp:fs-jfs | 0 | 0 | 0 |
+| ltp:syscalls-jfs | 0 | 0 | 0 |
+| xfstests:generic | 6 | 6 | 0 |
 
 ## Follow-up
 
@@ -108,8 +190,9 @@ Open a product defect for each new failure case, then rerun the lane.
 
 ### Risks
 
-- **1** known failure remain in the nightly baseline; they are pre-existing, not new regressions.
+- **7** known failures remain in the nightly baseline; they are pre-existing, not new regressions.
 - 5 nextest failures are not in the known-failure baseline
+- xfstests:generic has 6 accepted baseline failures
 
 ### Next actions
 
